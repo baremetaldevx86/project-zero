@@ -84,3 +84,17 @@ def create_booking():
         "message": "Booking confirmed",
         "booking": booking.to_dict(),
     }), 201
+
+
+@booking_bp.route("/bookings", methods=["GET"])
+def list_bookings():
+    name = request.args.get("name", "").strip()
+    if not name:
+        return jsonify({"error": "name query parameter is required"}), 400
+    bookings = (
+        Booking.query
+        .filter_by(user_name=name)
+        .order_by(Booking.booked_at.desc())
+        .all()
+    )
+    return jsonify([b.to_dict() for b in bookings])
