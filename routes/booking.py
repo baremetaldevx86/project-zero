@@ -98,3 +98,47 @@ def list_bookings():
         .all()
     )
     return jsonify([b.to_dict() for b in bookings])
+
+
+@booking_bp.route("/bookings/<int:booking_id>", methods=["DELETE"])
+def cancel_booking(booking_id):
+    data = request.get_json() or {}
+    user_name = (data.get("user_name") or "").strip()
+
+    booking = Booking.query.get(booking_id)
+    if not booking:
+        return jsonify({"error": "Booking not found"}), 404
+    if booking.user_name != user_name:
+        return jsonify({"error": "This booking does not belong to you"}), 403
+    if booking.status == "cancelled":
+        return jsonify({"error": "Booking is already cancelled"}), 400
+
+    showtime = booking.showtime
+    if showtime.start_time - datetime.utcnow() < timedelta(minutes=30):
+        return jsonify({"error": "Cannot cancel within 30 minutes of showtime"}), 400
+
+    booking.status = "cancelled"
+    showtime.available_seats += 1
+
+    next_waiting = (
+        WaitingList.query
+        .filter_by(showtime_id=showtime.id)
+        .order_by(WaitingList.requested_at)
+        .first()
+    )
+    if next_waiting:
+        screen = showtime.screen_type
+        ticket_price = int(screen.price * (1 - screen.discount))
+        promoted = Booking(
+            user_name=next_waiting.user_name,
+            showtime_id=showtime.id,
+            food=None,
+            food_price=0,
+            total_price=ticket_price,
+        )
+        showtime.available_seats -= 1
+        db.session.add(promoted)
+        db.session.delete(next_waiting)
+
+    db.session.commit()
+    return jsonify({"message": "Booking cancelled successfully"}), 200
