@@ -45,7 +45,6 @@ def add_details():
     if movie_time - booking_time < timedelta(minutes=30):
         return jsonify({"error": "Booking closed. Must be 30+ minutes before movie."}), 400
 
-    user.date = movie_time
     user.location = loc_str
     user.screen = scr
     user.food = food_str
