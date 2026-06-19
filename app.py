@@ -1,5 +1,7 @@
 from flask import Flask
 from db import db
+from flask_migrate import Migrate
+from flask_cors import CORS
 from dotenv import load_dotenv
 import os
 
@@ -14,6 +16,8 @@ def create_app():
     app.config.from_object(cfg.get(env, cfg["default"]))
 
     db.init_app(app)
+    Migrate(app, db)
+    CORS(app, resources={r"/api/*": {"origins": "*"}})
 
     from routes.user import user_bp
     from routes.booking import booking_bp
