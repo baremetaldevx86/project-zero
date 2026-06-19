@@ -1,0 +1,35 @@
+/* ── Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:          #0f0f14;
+  --surface:     #1a1a24;
+  --surface-alt: #22222f;
+  --border:      #2e2e3f;
+  --gold:        #d4af37;
+  --gold-dim:    #a88a20;
+  --text:        #e8e8f0;
+  --text-muted:  #888899;
+  --green:       #2ecc71;
+  --red:         #e74c3c;
+  --radius:      10px;
+  --transition:  0.2s ease;
+}
+
+/* ── Reset ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { font-weight: 700; line-height: 1.2; }
