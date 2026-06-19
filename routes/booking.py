@@ -37,3 +37,50 @@ def health():
 @booking_bp.route("/screen-types", methods=["GET"])
 def list_screen_types():
     return jsonify([st.to_dict() for st in ScreenType.query.all()])
+
+
+@booking_bp.route("/bookings", methods=["POST"])
+def create_booking():
+    data = request.get_json() or {}
+    user_name = (data.get("user_name") or "").strip()
+    showtime_id = data.get("showtime_id")
+    food = (data.get("food") or "").strip().lower() or None
+
+    if not user_name:
+        return jsonify({"error": "user_name is required"}), 400
+    if not showtime_id:
+        return jsonify({"error": "showtime_id is required"}), 400
+
+    showtime = Showtime.query.get(showtime_id)
+    if not showtime:
+        return jsonify({"error": "Showtime not found"}), 404
+
+    if showtime.start_time <= datetime.utcnow():
+        return jsonify({"error": "This showtime has already started"}), 400
+
+    if showtime.available_seats <= 0:
+        wl = WaitingList(user_name=user_name, showtime_id=showtime_id)
+        db.session.add(wl)
+        db.session.commit()
+        return jsonify({"message": "Showtime is full. You have been added to the waiting list."}), 200
+
+    food_price = FOOD_PRICES.get(food, 0)
+    screen = showtime.screen_type
+    ticket_price = int(screen.price * (1 - screen.discount))
+    total_price = ticket_price + food_price
+
+    booking = Booking(
+        user_name=user_name,
+        showtime_id=showtime_id,
+        food=food,
+        food_price=food_price,
+        total_price=total_price,
+    )
+    showtime.available_seats -= 1
+    db.session.add(booking)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Booking confirmed",
+        "booking": booking.to_dict(),
+    }), 201
