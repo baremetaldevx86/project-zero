@@ -93,7 +93,7 @@ def book_ticket():
             screen_id=screen_type.id,
             food=food,
             food_price=FOOD_PRICES.get(food, 0),
-            movie_time=datetime.now(),  # Adjust as necessary
+            movie_time=datetime.utcnow(),
             booking_time=datetime.utcnow()
         )
         db.session.add(new_booking)
