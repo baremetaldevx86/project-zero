@@ -50,5 +50,12 @@ def create_app():
 
 app = create_app()
 
+@app.cli.command("seed")
+def seed_command():
+    """Populate the database with sample movies and showtimes."""
+    from seed import seed
+    seed()
+
+
 if __name__ == "__main__":
     app.run(debug=True)
