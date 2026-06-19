@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, jsonify, send_from_directory
 from db import db
 from flask_migrate import Migrate
 from flask_cors import CORS
@@ -21,26 +21,35 @@ def create_app():
 
     from routes.user import user_bp
     from routes.booking import booking_bp
+    from routes.movies import movies_bp
+    from routes.showtimes import showtimes_bp
 
     app.register_blueprint(user_bp)
     app.register_blueprint(booking_bp)
+    app.register_blueprint(movies_bp)
+    app.register_blueprint(showtimes_bp)
+
+    @app.route("/", defaults={"path": ""})
+    @app.route("/<path:path>")
+    def serve_frontend(path):
+        if path and os.path.exists(os.path.join(app.static_folder, path)):
+            return send_from_directory(app.static_folder, path)
+        return send_from_directory(app.static_folder, "index.html")
 
     @app.errorhandler(404)
     def not_found(e):
-        from flask import jsonify
         return jsonify({"error": "Not found"}), 404
 
     @app.errorhandler(405)
     def method_not_allowed(e):
-        from flask import jsonify
         return jsonify({"error": "Method not allowed"}), 405
 
     @app.errorhandler(500)
     def internal_error(e):
-        from flask import jsonify
         return jsonify({"error": "Internal server error"}), 500
 
     with app.app_context():
+        import models  # noqa — register models before create_all
         db.create_all()
         from routes.booking import initialize_screen_types
         initialize_screen_types()
@@ -49,6 +58,7 @@ def create_app():
 
 
 app = create_app()
+
 
 @app.cli.command("seed")
 def seed_command():
