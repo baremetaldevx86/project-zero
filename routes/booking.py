@@ -69,7 +69,7 @@ def book_ticket():
         if screen_type.total_seats <= 0:
             print(f"Screen {screen} is full. Adding {name} to the waiting list.")
             # Add user to waiting list
-            waiting_list = WaitingList(user_id=user.id, screen_id=screen_type.id, movie_time=datetime.now())
+            waiting_list = WaitingList(user_id=user.id, screen_id=screen_type.id, movie_time=datetime.utcnow())
             db.session.add(waiting_list)
             db.session.commit()
             return jsonify({"message": "Screen full. Added to waiting list."}), 200
