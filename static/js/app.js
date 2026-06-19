@@ -197,3 +197,62 @@ document.getElementById("booking-form").addEventListener("submit", async e => {
     updateConfirmButton();
   }
 });
+
+// ── My Bookings View ───────────────────────────────────────────────────────
+async function loadUserBookings(name) {
+  const list = document.getElementById("bookings-list");
+  list.innerHTML = '<div class="loading-state">Looking up bookings…</div>';
+  try {
+    const bookings = await api.getBookings(name);
+    if (!bookings.length) {
+      list.innerHTML = `<p class="empty-state">No bookings found for "${name}".</p>`;
+      return;
+    }
+    list.innerHTML = bookings.map(b => `
+      <div class="booking-card ${b.status}" data-id="${b.id}">
+        <div class="booking-card-info">
+          <h3>${b.movie || "Unknown Movie"}</h3>
+          <div class="meta">
+            ${b.screen || ""} · ${b.start_time ? formatDate(b.start_time) : ""}
+            ${b.food ? `<br>Food: ${b.food}` : ""}
+          </div>
+        </div>
+        <div class="booking-card-right">
+          <div class="booking-price">₹${b.total_price}</div>
+          <span class="booking-status ${b.status}">${b.status}</span>
+          ${b.status === "active"
+            ? `<br><button class="cancel-btn" data-id="${b.id}">Cancel</button>`
+            : ""}
+        </div>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".cancel-btn").forEach(btn => {
+      btn.addEventListener("click", () => handleCancel(Number(btn.dataset.id), name));
+    });
+  } catch (err) {
+    list.innerHTML = `<p class="empty-state">${err.message}</p>`;
+  }
+}
+
+async function handleCancel(bookingId, name) {
+  if (!confirm("Are you sure you want to cancel this booking?")) return;
+  try {
+    await api.cancelBooking(bookingId, name);
+    loadUserBookings(name);
+  } catch (err) {
+    alert(`Could not cancel: ${err.message}`);
+  }
+}
+
+document.getElementById("lookup-btn").addEventListener("click", () => {
+  const name = document.getElementById("lookup-name").value.trim();
+  if (name) loadUserBookings(name);
+});
+
+document.getElementById("lookup-name").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("lookup-btn").click();
+});
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadMovies();
