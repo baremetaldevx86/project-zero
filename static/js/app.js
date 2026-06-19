@@ -117,3 +117,83 @@ function selectShowtime(card) {
 }
 
 document.getElementById("back-to-movies").addEventListener("click", () => showView("movies"));
+
+// ── Price Preview ──────────────────────────────────────────────────────────
+const FOOD_PRICES = { popcorn: 100, sandwich: 100 };
+
+function getFoodPrice() {
+  const sel = document.querySelector('input[name="food"]:checked');
+  return sel ? (FOOD_PRICES[sel.value] || 0) : 0;
+}
+
+function updatePricePreview() {
+  const preview = document.getElementById("price-preview");
+  if (!state.selectedShowtime) { preview.classList.add("hidden"); return; }
+  const ticket = state.selectedShowtime.price;
+  const food   = getFoodPrice();
+  document.getElementById("preview-ticket").textContent = `₹${ticket}`;
+  document.getElementById("preview-food").textContent   = `₹${food}`;
+  document.getElementById("preview-total").textContent  = `₹${ticket + food}`;
+  preview.classList.remove("hidden");
+}
+
+document.querySelectorAll('input[name="food"]').forEach(r =>
+  r.addEventListener("change", updatePricePreview)
+);
+
+function updateConfirmButton() {
+  const btn = document.getElementById("confirm-btn");
+  btn.disabled  = !state.selectedShowtime;
+  btn.textContent = state.selectedShowtime ? "Confirm Booking" : "Select a Showtime";
+}
+
+// ── Submit Booking ─────────────────────────────────────────────────────────
+function showBookingMessage(text, type) {
+  const el = document.getElementById("booking-message");
+  el.textContent = text;
+  el.className = `message ${type}`;
+  el.classList.remove("hidden");
+}
+
+document.getElementById("booking-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn  = document.getElementById("confirm-btn");
+  const name = document.getElementById("user-name").value.trim();
+  const food = document.querySelector('input[name="food"]:checked')?.value || null;
+
+  if (!name) { showBookingMessage("Please enter your name.", "error"); return; }
+  if (!state.selectedShowtime) { showBookingMessage("Please select a showtime.", "error"); return; }
+
+  btn.disabled = true;
+  btn.textContent = "Booking…";
+
+  try {
+    try { await api.createUser(name); } catch (err) {
+      if (!err.message.includes("already exists")) throw err;
+    }
+
+    const result = await api.createBooking({
+      user_name:   name,
+      showtime_id: state.selectedShowtime.id,
+      food:        food || undefined,
+    });
+
+    if (result.booking) {
+      showBookingMessage(
+        `✓ Confirmed! Total: ₹${result.booking.total_price}. Check "My Bookings" to manage it.`,
+        "success"
+      );
+    } else {
+      showBookingMessage(result.message || "Added to waiting list.", "success");
+    }
+
+    state.selectedShowtime = null;
+    document.querySelectorAll(".showtime-card").forEach(c => c.classList.remove("selected"));
+    updateConfirmButton();
+    updatePricePreview();
+  } catch (err) {
+    showBookingMessage(err.message, "error");
+  } finally {
+    updateConfirmButton();
+  }
+});
