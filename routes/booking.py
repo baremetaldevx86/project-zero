@@ -118,48 +118,13 @@ def book_ticket():
 def cancel_ticket():
     data = request.get_json()
     name = data.get("name")
-    print(f"Received cancellation request for user: {name}")
 
-    try:
-        user = User.query.filter_by(name=name).first()
-        if not user:
-            print(f"User {name} not found for cancellation.")
-            return jsonify({"error": "User not found"}), 404
+    user = User.query.filter_by(name=name).first()
+    if not user:
+        return jsonify({"error": "User not found"}), 404
 
-        screen = user.screen
-        if not screen:
-            print(f"User {name} does not have a booking.")
-            return jsonify({"error": "User does not have a booking."}), 400
-
-        # Check if the cancellation is allowed (30 minutes before movie time)
-        now = datetime.now()
-        if user.date - now < timedelta(minutes=30):
-            print(f"Cancellation not allowed for {name}, less than 30 minutes before movie time.")
-            return jsonify({"error": "Cannot cancel within 30 minutes of movie time."}), 400
-
-        # Update seat count and remove user from booking
-        if seats_booked[screen] > 0:
-            seats_booked[screen] -= 1
-
-        user.screen = None
-        user.food = None
-        db.session.commit()
-
-        # Check waiting list
-        if waiting_list[screen]:
-            next_user_name = waiting_list[screen].pop(0)
-            print(f"Transferring ticket to {next_user_name} from waiting list.")
-            next_user = User.query.filter_by(name=next_user_name).first()
-            if next_user:
-                next_user.screen = screen
-                db.session.commit()
-                print(f"Ticket transferred to {next_user_name}.")
-                return jsonify({"message": f"{name} cancelled. Ticket transferred to {next_user_name}."}), 200
-
-        print(f"Cancellation successful for {name}.")
-        return jsonify({"message": f"{name}'s booking cancelled successfully."}), 200
-
-    except Exception as e:
-        print(f"Error during cancellation process for {name}: {e}")
-        return jsonify({"error": "An error occurred during the cancellation process."}), 500
+    user.screen = None
+    user.food = None
+    db.session.commit()
+    return jsonify({"message": f"{name}'s booking cancelled successfully."}), 200
 
