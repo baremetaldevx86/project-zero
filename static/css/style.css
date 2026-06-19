@@ -134,3 +134,54 @@ nav { display: flex; gap: 0.5rem; }
   color: var(--gold);
   font-size: 0.75rem;
 }
+
+/* ── Booking View ──────────────────────────────────────────────────────── */
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  transition: var(--transition);
+}
+.back-btn:hover { color: var(--text); border-color: var(--text-muted); }
+
+.booking-movie-header { margin-bottom: 2rem; }
+.booking-movie-header h2 { font-size: 1.6rem; }
+.booking-movie-header p  { color: var(--text-muted); margin-top: 0.25rem; }
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 768px) { .booking-layout { grid-template-columns: 1fr; } }
+
+/* ── Showtime Cards ────────────────────────────────────────────────────── */
+.showtimes-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.showtime-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.showtime-card:hover    { border-color: var(--gold-dim); }
+.showtime-card.selected { border-color: var(--gold); background: var(--surface-alt); }
+.showtime-card.full     { opacity: 0.5; cursor: not-allowed; }
+
+.showtime-time   { font-size: 1.05rem; font-weight: 600; }
+.showtime-screen { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+.showtime-seats { text-align: right; }
+.showtime-seats .count      { font-weight: 600; color: var(--green); }
+.showtime-seats .count.low  { color: var(--gold); }
+.showtime-seats .count.full { color: var(--red); }
