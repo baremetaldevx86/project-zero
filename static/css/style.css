@@ -185,3 +185,78 @@ nav { display: flex; gap: 0.5rem; }
 .showtime-seats .count      { font-weight: 600; color: var(--green); }
 .showtime-seats .count.low  { color: var(--gold); }
 .showtime-seats .count.full { color: var(--red); }
+
+/* ── Booking Form Panel ────────────────────────────────────────────────── */
+.booking-form-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.booking-form-panel h2 { font-size: 1.2rem; margin-bottom: 1.25rem; }
+
+.form-group { margin-bottom: 1.25rem; }
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.form-group input[type="text"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.form-group input[type="text"]:focus { border-color: var(--gold); }
+
+/* ── Food Selector ─────────────────────────────────────────────────────── */
+.food-options { display: flex; gap: 0.75rem; }
+.food-option  { flex: 1; cursor: pointer; }
+.food-option input { display: none; }
+
+.food-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  transition: var(--transition);
+  text-align: center;
+}
+.food-option input:checked + .food-card {
+  border-color: var(--gold);
+  background: var(--surface-alt);
+}
+.food-icon  { font-size: 1.5rem; }
+.food-name  { font-size: 0.8rem; margin-top: 0.25rem; }
+.food-price { font-size: 0.75rem; color: var(--gold); margin-top: 0.1rem; }
+
+/* ── Price Preview ─────────────────────────────────────────────────────── */
+.price-preview {
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 0.2rem 0;
+  color: var(--text-muted);
+}
+.price-row.total {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
