@@ -14,3 +14,9 @@ def list_showtimes():
         .all()
     )
     return jsonify([st.to_dict() for st in showtimes])
+
+
+@showtimes_bp.route("/showtimes/<int:showtime_id>", methods=["GET"])
+def get_showtime(showtime_id):
+    st = Showtime.query.get_or_404(showtime_id)
+    return jsonify(st.to_dict())
