@@ -43,9 +43,6 @@ def book_ticket():
     name = data.get("name")
     print(f"Received booking request for user: {name}")
 
-    # Ensure screen types are initialized
-    initialize_screen_types()
-
     try:
         user = User.query.filter_by(name=name).first()
         if not user:

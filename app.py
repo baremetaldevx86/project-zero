@@ -22,7 +22,9 @@ def create_app():
 
     # Create tables in the database
     with app.app_context():
-        db.create_all()  # Ensure tables are created if they don’t exist
+        db.create_all()
+        from routes.booking import initialize_screen_types
+        initialize_screen_types()
 
     return app
 
