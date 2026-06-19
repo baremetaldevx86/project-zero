@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineBook</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="logo">🎬 CineBook</span>
+      <nav>
+        <button class="nav-btn active" data-view="movies">Movies</button>
+        <button class="nav-btn" data-view="my-bookings">My Bookings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Movies View -->
+    <section id="view-movies" class="view active">
+      <div class="section-header">
+        <h1>Now Showing</h1>
+        <p class="subtitle">Click a movie to book tickets</p>
+      </div>
+      <div id="movies-grid" class="movies-grid">
+        <div class="loading-state">Loading movies…</div>
+      </div>
+    </section>
+
+    <!-- Booking View -->
+    <section id="view-booking" class="view">
+      <button class="back-btn" id="back-to-movies">← Back to Movies</button>
+      <div id="booking-movie-header" class="booking-movie-header"></div>
+
+      <div class="booking-layout">
+        <div class="showtimes-panel">
+          <h2>Select a Showtime</h2>
+          <div id="showtimes-list" class="showtimes-list">
+            <div class="loading-state">Loading showtimes…</div>
+          </div>
+        </div>
+
+        <div class="booking-form-panel">
+          <h2>Your Details</h2>
+          <form id="booking-form" class="booking-form">
+            <div class="form-group">
+              <label for="user-name">Your Name</label>
+              <input type="text" id="user-name" placeholder="e.g. Alice" required />
+            </div>
+
+            <div class="form-group">
+              <label>Food &amp; Drinks</label>
+              <div class="food-options">
+                <label class="food-option">
+                  <input type="radio" name="food" value="" checked />
+                  <span class="food-card">
+                    <span class="food-icon">🚫</span>
+                    <span class="food-name">None</span>
+                    <span class="food-price">₹0</span>
+                  </span>
+                </label>
+                <label class="food-option">
+                  <input type="radio" name="food" value="popcorn" />
+                  <span class="food-card">
+                    <span class="food-icon">🍿</span>
+                    <span class="food-name">Popcorn</span>
+                    <span class="food-price">₹100</span>
+                  </span>
+                </label>
+                <label class="food-option">
+                  <input type="radio" name="food" value="sandwich" />
+                  <span class="food-card">
+                    <span class="food-icon">🥪</span>
+                    <span class="food-name">Sandwich</span>
+                    <span class="food-price">₹100</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div id="price-preview" class="price-preview hidden">
+              <div class="price-row">
+                <span>Ticket</span><span id="preview-ticket">₹0</span>
+              </div>
+              <div class="price-row">
+                <span>Food</span><span id="preview-food">₹0</span>
+              </div>
+              <div class="price-row total">
+                <span>Total</span><span id="preview-total">₹0</span>
+              </div>
+            </div>
+
+            <button type="submit" id="confirm-btn" class="btn-primary" disabled>
+              Select a Showtime
+            </button>
+
+            <div id="booking-message" class="message hidden"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- My Bookings View -->
+    <section id="view-my-bookings" class="view">
+      <div class="section-header">
+        <h1>My Bookings</h1>
+        <p class="subtitle">Enter your name to view and manage your bookings</p>
+      </div>
+      <div class="lookup-form">
+        <input type="text" id="lookup-name" placeholder="Your name" />
+        <button class="btn-primary" id="lookup-btn">Find Bookings</button>
+      </div>
+      <div id="bookings-list" class="bookings-list"></div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
