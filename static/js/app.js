@@ -58,3 +58,62 @@ async function loadMovies() {
     grid.innerHTML = `<p class="empty-state">Failed to load movies: ${err.message}</p>`;
   }
 }
+
+// ── Booking View ───────────────────────────────────────────────────────────
+async function openBookingView(movieId) {
+  state.selectedShowtime = null;
+  state.selectedMovie = state.movies.find(m => m.id === movieId) || null;
+  document.getElementById("booking-message").classList.add("hidden");
+  updateConfirmButton();
+  showView("booking");
+
+  const movie = state.selectedMovie;
+  document.getElementById("booking-movie-header").innerHTML = movie
+    ? `<h2>${movie.title}</h2><p>${movie.genre} · ${movie.duration_mins} min</p>`
+    : "";
+
+  const list = document.getElementById("showtimes-list");
+  list.innerHTML = '<div class="loading-state">Loading showtimes…</div>';
+
+  try {
+    const data = await api.getMovieShowtimes(movieId);
+    if (!data.showtimes || !data.showtimes.length) {
+      list.innerHTML = '<p class="empty-state">No upcoming showtimes for this movie.</p>';
+      return;
+    }
+    list.innerHTML = data.showtimes.map(st => {
+      const isFull = st.available_seats === 0;
+      const isLow  = st.available_seats > 0 && st.available_seats <= 5;
+      const seatsClass = isFull ? "full" : isLow ? "low" : "";
+      const seatsText  = isFull ? "Sold Out" : `${st.available_seats} seats left`;
+      return `
+        <div class="showtime-card ${isFull ? "full" : ""}"
+             data-id="${st.id}" data-price="${st.screen.discounted_price}"
+             ${isFull ? 'aria-disabled="true"' : ""}>
+          <div>
+            <div class="showtime-time">${formatDate(st.start_time)}</div>
+            <div class="showtime-screen">${st.screen.name} · ₹${st.screen.discounted_price}</div>
+          </div>
+          <div class="showtime-seats">
+            <div class="count ${seatsClass}">${seatsText}</div>
+          </div>
+        </div>`;
+    }).join("");
+
+    list.querySelectorAll(".showtime-card:not(.full)").forEach(card => {
+      card.addEventListener("click", () => selectShowtime(card));
+    });
+  } catch (err) {
+    list.innerHTML = `<p class="empty-state">Failed to load showtimes: ${err.message}</p>`;
+  }
+}
+
+function selectShowtime(card) {
+  document.querySelectorAll(".showtime-card").forEach(c => c.classList.remove("selected"));
+  card.classList.add("selected");
+  state.selectedShowtime = { id: Number(card.dataset.id), price: Number(card.dataset.price) };
+  updatePricePreview();
+  updateConfirmButton();
+}
+
+document.getElementById("back-to-movies").addEventListener("click", () => showView("movies"));
