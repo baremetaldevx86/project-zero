@@ -25,6 +25,21 @@ def create_app():
     app.register_blueprint(user_bp)
     app.register_blueprint(booking_bp)
 
+    @app.errorhandler(404)
+    def not_found(e):
+        from flask import jsonify
+        return jsonify({"error": "Not found"}), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(e):
+        from flask import jsonify
+        return jsonify({"error": "Method not allowed"}), 405
+
+    @app.errorhandler(500)
+    def internal_error(e):
+        from flask import jsonify
+        return jsonify({"error": "Internal server error"}), 500
+
     with app.app_context():
         db.create_all()
         from routes.booking import initialize_screen_types
