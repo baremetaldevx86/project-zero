@@ -76,3 +76,61 @@ nav { display: flex; gap: 0.5rem; }
 
 .nav-btn:hover { color: var(--text); border-color: var(--border); }
 .nav-btn.active { color: var(--gold); border-color: var(--gold); }
+
+/* ── Views ─────────────────────────────────────────────────────────────── */
+.view {
+  display: none;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+.view.active { display: block; }
+
+.section-header { margin-bottom: 2rem; }
+.section-header h1 { font-size: 2rem; }
+.subtitle { color: var(--text-muted); margin-top: 0.25rem; }
+
+/* ── Movies Grid ───────────────────────────────────────────────────────── */
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.movie-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-dim);
+}
+
+.movie-poster {
+  width: 100%;
+  aspect-ratio: 2/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  background: var(--surface-alt);
+}
+
+.movie-info { padding: 1rem; }
+.movie-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.25rem; }
+.movie-meta  { font-size: 0.8rem; color: var(--text-muted); }
+
+.movie-genre {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  background: var(--surface-alt);
+  color: var(--gold);
+  font-size: 0.75rem;
+}
