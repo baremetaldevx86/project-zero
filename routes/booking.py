@@ -5,11 +5,10 @@ from datetime import datetime, timedelta
 
 booking_bp = Blueprint("booking", __name__)
 
-# Pricing
 PRICING = {
-    "Gold": {"price": 400, "discount": 0.10, "seats": 2},
-    "IMax": {"price": 300, "discount": 0.05, "seats": 5},
-    "general": {"price": 200, "discount": 0.0, "seats": 10}
+    "Gold":    {"price": 400, "discount": 0.10, "capacity": 50},
+    "IMAX":    {"price": 300, "discount": 0.05, "capacity": 100},
+    "General": {"price": 200, "discount": 0.00, "capacity": 150},
 }
 
 FOOD_PRICES = {
@@ -19,23 +18,15 @@ FOOD_PRICES = {
 
 # Initialize screen types if they don't exist in the database
 def initialize_screen_types():
-    print("Initializing screen types...")
-    try:
-        for screen_name in PRICING.keys():
-            print(f"Checking if screen {screen_name} exists in the database...")
-            screen_type = ScreenType.query.filter_by(name=screen_name).first()
-            if not screen_type:
-                print(f"Screen {screen_name} not found, creating...")
-                screen_type = ScreenType(
-                    name=screen_name,
-                    price=PRICING[screen_name]["price"],
-                    total_seats=PRICING[screen_name]["seats"]
-                )
-                db.session.add(screen_type)
-        db.session.commit()
-        print("Screen types initialized successfully.")
-    except Exception as e:
-        print(f"Error initializing screen types: {e}")
+    for name, attrs in PRICING.items():
+        if not ScreenType.query.filter_by(name=name).first():
+            db.session.add(ScreenType(
+                name=name,
+                price=attrs["price"],
+                capacity=attrs["capacity"],
+                discount=attrs["discount"],
+            ))
+    db.session.commit()
 
 @booking_bp.route("/book", methods=["POST"])
 def book_ticket():
